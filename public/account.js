@@ -93,7 +93,7 @@ async function renderOverview() {
   box.hidden = false;
 }
 
-/* ---------- 3. Danh sách từ lóng & trend (từ CSDL) ---------- */
+/* ---------- 3. Danh sách từ cảm xúc (từ CSDL) ---------- */
 function renderSlang() {
   const q = strip($('sq').value.trim().toLowerCase());
   const rows = LEXICON.filter(r => r.type === 's' && (!q || strip(r.word).includes(q)));
@@ -121,7 +121,7 @@ $('sl').addEventListener('click', async e => {
 // Quản trị: form thêm / sửa từ
 function setupAdmin() {
   $('sl').insertAdjacentHTML('beforebegin',
-    '<div class="row"><input id="aw" placeholder="Từ lóng mới, ví dụ: u là trời" aria-label="Từ lóng mới">' +
+    '<div class="row"><input id="aw" placeholder="Từ mới, ví dụ: dí deadline" aria-label="Từ mới">' +
     '<input id="as" type="number" min="-4" max="4" step="0.5" value="2" style="width:80px" aria-label="Điểm từ -4 đến 4">' +
     '<button class="primary" id="aadd">Thêm / sửa từ</button><span class="sm" id="amsg"></span></div>');
   const add = async () => {
@@ -165,7 +165,7 @@ $('cl').addEventListener('click', async e => {
 function setupCtxAdmin() {
   $('cl').insertAdjacentHTML('beforebegin',
     '<div class="row"><input id="cw" placeholder="Từ, ví dụ: cháy" style="width:110px" aria-label="Từ nhiều nghĩa">' +
-    '<input id="cc" placeholder="Ngữ cảnh, cách nhau dấu phẩy: sân khấu, mv, show" style="flex:1;min-width:180px" aria-label="Các từ ngữ cảnh">' +
+    '<input id="cc" placeholder="Ngữ cảnh, cách nhau dấu phẩy: học phí, bài tập, phòng máy" style="flex:1;min-width:180px" aria-label="Các từ ngữ cảnh">' +
     '<input id="cs" type="number" min="-4" max="4" step="0.5" value="2" style="width:80px" aria-label="Điểm">' +
     '<button class="primary" id="cadd">Thêm luật</button><span class="sm" id="cmsg"></span></div>');
   $('cadd').onclick = async () => {
@@ -205,6 +205,20 @@ $('go').addEventListener('click', async () => {
     });
     $('out').appendChild(box);
   } catch (e) { /* không lưu được lịch sử thì bỏ qua */ }
+});
+
+// Phân tích hàng loạt: báo nhãn đúng cho từng dòng (cùng luồng duyệt như phân tích từng câu)
+$('btb').addEventListener('change', async e => {
+  const s = e.target.closest('select.fbk');
+  if (!s || !s.value) return;
+  const x = BR[+s.dataset.i], label = s.value;
+  try {
+    const { id } = await api('/api/analyses', 'POST', { text: x.s });
+    const fb = await api('/api/feedback', 'POST', { analysis_id: id, correct_label: label });
+    histStale = true;
+    if (fb.approved) { addCorrection(x.s, label); runBatch(); renderReview(); }
+    else s.outerHTML = '<span class="sm">Đã gửi, chờ quản trị duyệt</span>';
+  } catch (err) { s.value = ''; alert(err.message); }
 });
 
 /* ---------- 4b. Làm mới giao diện sau khi từ điển đổi (không tải lại trang) ---------- */

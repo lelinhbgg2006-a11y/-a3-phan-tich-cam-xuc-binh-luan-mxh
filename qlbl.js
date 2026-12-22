@@ -45,18 +45,20 @@ module.exports = ({ app, db, engine, needLogin, adminId }) => {
     const useML = req.body.model !== 'lexicon';
     const eng = engine(), ins = db.prepare(`INSERT INTO comments(user_id,text,product,branch,day,label,score,conf,manual,words,topic,aspects)
       VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`);
-    let n = 0;
+    let n = 0, badLabel = 0;
     db.transaction(() => rows.forEach(x => {
       const text = String(x.text || '').trim().slice(0, 2000); if (!text) return;
       const judge = useML ? t => ml.classify(eng.analyze(t), t) : t => eng.analyze(t);
       const r = judge(text), topic = ml.predict(text).topic, asp = JSON.stringify(eng.aspects(text, judge));
-      const m = ['Tích cực', 'Trung tính', 'Tiêu cực'].includes(x.label) ? x.label : null;
+      const raw = String(x.label || '').normalize('NFC').trim().toLocaleLowerCase('vi');
+      const m = ['Tích cực', 'Trung tính', 'Tiêu cực'].find(l => l.toLocaleLowerCase('vi') === raw) || null;
+      if (raw && !m) badLabel++;
       ins.run(req.user.id, text, String(x.product || '').slice(0, 60), String(x.branch || '').slice(0, 60),
         /^\d{4}-\d{2}-\d{2}/.test(x.day || '') ? x.day.slice(0, 10) : '', r.label, r.score, r.confidence || 0, m,
         words(text).join(' '), topic, asp);
       n++;
     }))();
-    res.json({ imported: n });
+    res.json({ imported: n, badLabel });
   });
   const where = q => {
     const c = [], a = [];
@@ -64,7 +66,11 @@ module.exports = ({ app, db, engine, needLogin, adminId }) => {
     if (q.branch) { c.push('branch=?'); a.push(q.branch); }
     if (q.from) { c.push('day>=?'); a.push(q.from); }
     if (q.to) { c.push('day<=?'); a.push(q.to + 'z'); }
-    if (q.q) { c.push('text LIKE ?'); a.push('%' + q.q + '%'); }
+    if (q.q) {   // LIKE của SQLite không đổi hoa/thường chữ có dấu nên lọc bằng JS
+      const low = s => String(s).normalize('NFC').toLocaleLowerCase('vi'), key = low(q.q);
+      c.push('id IN (SELECT value FROM json_each(?))');
+      a.push(JSON.stringify(db.prepare('SELECT id, text FROM comments').all().filter(r => low(r.text).includes(key)).map(r => r.id)));
+    }
     if (q.label) { c.push('COALESCE(manual,label)=?'); a.push(q.label); }
     return [c.length ? ' WHERE ' + c.join(' AND ') : '', a];
   };

@@ -15,8 +15,10 @@ atr, ate = [int(v) for v in read('train', 'topics')], [int(v) for v in read('tes
 TOKEN = r'(?u)\b\w+\b'
 TEEN = json.load(open('public/teencode.json', encoding='utf-8'))
 EMOJI = [k for k in TEEN if not re.search(r'\w', k)]
+TONE = {a + c: first[i] + b for a, b, first, second in [('o', 'a', 'òóỏõọ', 'àáảãạ'), ('o', 'e', 'òóỏõọ', 'èéẻẽẹ'), ('u', 'y', 'ùúủũụ', 'ỳýỷỹỵ')] for i, c in enumerate(second)}
 def chuan_hoa(s):  # giống normalize() trong public/ml-core.js
     s = unicodedata.normalize('NFC', s).lower()
+    s = re.sub(r'(o[àáảãạèéẻẽẹ]|(?<!q)u[ỳýỷỹỵ])(?![^\W\d_])', lambda m: TONE.get(m.group(), m.group()), s)
     for e in EMOJI: s = s.replace(e, ' ' + TEEN[e] + ' ')
     s = re.sub(r'([^\W\d_])\1{2,}', r'\1', s)
     return re.sub(r'\w+', lambda m: TEEN.get(m.group(), m.group()), s)

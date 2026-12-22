@@ -50,3 +50,10 @@ table{border-collapse:collapse}th{color:var(--mute);font-weight:600;font-size:.8
 .kpi b{display:block;font-size:1.6rem;line-height:1.1}.kpi span{font-size:.8rem;color:var(--mute)}
 .cloud span{font-weight:600}
 @media print{body::before{display:none}.hero{background:none;color:#000;box-shadow:none}.hero *{color:#000!important}.pill{background:none}}
+
+@media print{.np,.hero .f{display:none!important}#tb{font-size:11px}div[style*="max-height"]{max-height:none!important;overflow:visible!important}}
+
+/* Phân tích hàng loạt: 3 cột cố định để nhãn thẳng hàng */
+#btb .cm{display:grid;grid-template-columns:minmax(0,1fr) 120px 230px;align-items:center;gap:12px}
+#btb .cm .tag{justify-self:center}
+@media (max-width:640px){#btb .cm{grid-template-columns:1fr;justify-items:start;gap:6px}#btb .cm .tag{justify-self:start}}

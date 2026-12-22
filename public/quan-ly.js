@@ -2,20 +2,27 @@
 const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let ROLE = 'viewer';
 const api = async (u, o) => { const r = await fetch(u, o && { method: o.m, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o.b) }); if (r.status === 401) location.href = 'login.html'; const j = await r.json(); if (!r.ok) throw new Error(j.error); return j; };
+const utf8 = b => { try { return new TextDecoder('utf-8', { fatal: true }).decode(b); } catch { throw new Error('Tệp CSV phải lưu dạng UTF-8.'); } };
 const qs = () => new URLSearchParams(Object.fromEntries(['q', 'product', 'branch', 'from', 'to', 'label', 'group'].map(k => [k, $(k).value]).filter(x => x[1]))).toString();
-function parseCSV(t) { const rows = []; let r = [], c = '', q = false;
+function parseCSV(t) { const head = t.split(/\r?\n/)[0], sep = [',', ';', '\t'].sort((a, b) => head.split(b).length - head.split(a).length)[0];
+  const rows = []; let r = [], c = '', q = false;
   for (let i = 0; i < t.length; i++) { const ch = t[i];
     if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; }
-    else if (ch === '"') q = true; else if (ch === ',') { r.push(c); c = ''; }
+    else if (ch === '"') q = true; else if (ch === sep) { r.push(c); c = ''; }
     else if (ch === '\n' || ch === '\r') { if (ch === '\r' && t[i + 1] === '\n') i++; r.push(c); c = ''; if (r.some(x => x)) rows.push(r); r = []; }
     else c += ch; }
   r.push(c); if (r.some(x => x)) rows.push(r); return rows; }
 const bar = (g, k, col) => `<td><div style="background:${col};height:8px;border-radius:99px;width:${g.n ? 90 * g[k] / g.n : 0}px;display:inline-block"></div> ${g[k]}</td>`;
-function line(trend) {
-  if (!trend.length) return 'Chưa có dữ liệu.';
-  const W = 700, H = 160, mx = Math.max(1, ...trend.map(d => Math.max(d.pos, d.neu, d.neg))), x = i => 30 + i * (W - 40) / Math.max(1, trend.length - 1);
-  const pl = (k, c) => `<polyline fill="none" stroke="${c}" stroke-width="2" points="${trend.map((d, i) => `${x(i)},${H - 20 - d[k] / mx * (H - 40)}`).join(' ')}"/>`;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${pl('pos', '#12a150')}${pl('neu', '#e0952b')}${pl('neg', '#e5484d')}<text x="30" y="${H - 4}" font-size="10" fill="currentColor">${esc(trend[0].day)}</text><text x="${W - 10}" y="${H - 4}" font-size="10" text-anchor="end" fill="currentColor">${esc(trend.at(-1).day)}</text><text x="2" y="14" font-size="10" fill="currentColor">${mx}</text></svg>
+function line(data) {
+  const by = $('unit').value, m = {};
+  for (const d of data) if (/^\d{4}-/.test(d.day)) { const k = by === 'month' ? d.day.slice(0, 7) : d.day, t = m[k] || (m[k] = { day: k, pos: 0, neu: 0, neg: 0 }); for (const c of ['pos', 'neu', 'neg']) t[c] += d[c]; }
+  const trend = Object.values(m).sort((a, b) => a.day.localeCompare(b.day));
+  if (!trend.length) return 'Chưa có bình luận nào có ngày.';
+  const W = 700, H = 190, mx = Math.max(1, ...trend.map(d => Math.max(d.pos, d.neu, d.neg))), step = Math.ceil(trend.length / 8);
+  const x = i => trend.length === 1 ? W / 2 : 35 + i * (W - 75) / (trend.length - 1), y = v => H - 30 - v / mx * (H - 45);
+  const pl = (k, c, name) => `<polyline fill="none" stroke="${c}" stroke-width="2" points="${trend.map((d, i) => `${x(i)},${y(d[k])}`).join(' ')}"/>` + trend.map((d, i) => `<circle cx="${x(i)}" cy="${y(d[k])}" r="3.5" fill="${c}"><title>${esc(d.day)} · ${name}: ${d[k]}</title></circle>`).join('');
+  const lab = trend.map((d, i) => i % step ? '' : `<text x="${x(i)}" y="${H - 10}" font-size="10" text-anchor="middle" fill="currentColor">${esc(by === 'month' ? d.day : d.day.slice(5))}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="25" y1="${y(0)}" x2="${W - 10}" y2="${y(0)}" stroke="currentColor" opacity=".3"/><text x="4" y="${y(mx) + 4}" font-size="10" fill="currentColor">${mx}</text><text x="4" y="${y(0) + 4}" font-size="10" fill="currentColor">0</text>${pl('pos', '#12a150', 'Tích cực')}${pl('neu', '#e0952b', 'Trung tính')}${pl('neg', '#e5484d', 'Tiêu cực')}${lab}</svg>
   <small><span style="color:#12a150">● Tích cực</span> <span style="color:#e0952b">● Trung tính</span> <span style="color:#e5484d">● Tiêu cực</span></small>`;
 }
 async function load() {
@@ -47,15 +54,15 @@ document.addEventListener('change', async e => {
     if (e.target.dataset.uid) await api(`/api/users/${e.target.dataset.uid}/role`, { m: 'POST', b: { role: e.target.value } });
   } catch (x) { alert(x.message); }
 });
-$('go').onclick = load; $('pdf').onclick = () => print();
+$('go').onclick = load; $('unit').onchange = load; $('pdf').onclick = () => print();
 async function send(rows) {
-  try { const r = await api('/api/comments/import', { m: 'POST', b: { rows, model: $('model').value } }); $('impmsg').textContent = `Đã nhập ${r.imported} bình luận.`; load(); return true; }
+  try { const r = await api('/api/comments/import', { m: 'POST', b: { rows, model: $('model').value } }); $('impmsg').textContent = `Đã nhập ${r.imported} bình luận.` + (r.badLabel ? ` Bỏ qua ${r.badLabel} nhãn không hợp lệ.` : ''); load(); return true; }
   catch (x) { $('impmsg').textContent = x.message; return false; }
 }
 $('file').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
-    const t = /\.xlsx$/i.test(f.name) ? await readXlsx(await f.arrayBuffer()) : parseCSV(await f.text());
+    const t = /\.xlsx$/i.test(f.name) ? await readXlsx(await f.arrayBuffer()) : parseCSV(utf8(await f.arrayBuffer()));
     if (t.length < 2) throw new Error('Tệp không có dòng dữ liệu.');
     const h = t.shift().map(x => x.replace(/^\uFEFF/, '').trim().toLowerCase()), ix = n => h.indexOf(n);
     if (ix('binh_luan') < 0) throw new Error('Thiếu cột binh_luan ở dòng tiêu đề.');

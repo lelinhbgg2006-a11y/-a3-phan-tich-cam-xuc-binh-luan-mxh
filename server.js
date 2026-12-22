@@ -14,7 +14,7 @@ const loadEngine = require("./engine");
 const ml = require("./ml");
 
 // Đọc cấu hình từ tệp .env cạnh server.js (mỗi dòng KHOA=giá trị, dòng bắt đầu bằng # là ghi chú).
-// Nhờ vậy chỉ cần ghi YOUTUBE_API_KEY một lần, không phải gõ lại mỗi lần chạy. Biến môi trường đặt sẵn luôn được ưu tiên.
+// Biến môi trường đặt sẵn luôn được ưu tiên.
 try {
   fs.readFileSync(path.join(__dirname, ".env"), "utf8")
     .split(/\r?\n/)
@@ -109,12 +109,11 @@ if (
     "ALTER TABLE feedback ADD COLUMN status TEXT NOT NULL DEFAULT 'pending'",
   );
 
-/* ---------- 2. Nạp từ điển lóng + luật ngữ cảnh từ slang.js ----------
-   Nạp khi CSDL còn trống, hoặc khi LEXICON_VERSION đổi (ví dụ vừa chuyển chủ đề sang bình luận
-   mạng xã hội). Khi đổi phiên bản: xóa từ lóng nạp sẵn cũ (source = 'slang') và luật ngữ cảnh cũ
+/* ---------- 2. Nạp từ điển cảm xúc + luật ngữ cảnh từ slang.js ----------
+   Nạp khi CSDL còn trống, hoặc khi LEXICON_VERSION đổi (ví dụ vừa chuyển chủ đề sang phản hồi sinh viên). Khi đổi phiên bản: xóa từ lóng nạp sẵn cũ (source = 'slang') và luật ngữ cảnh cũ
    rồi nạp lại. Từ do quản trị thêm (source = 'admin'), từ học máy (source = 'learned') và từ
    điển riêng của người dùng được giữ nguyên.                                              */
-const LEXICON_VERSION = "2026-12-edu-4";
+const LEXICON_VERSION = "2026-12-edu-11";
 db.exec("CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT)");
 const metaGet = db.prepare(
   "SELECT value FROM meta WHERE key = 'lexicon_version'",
@@ -161,7 +160,7 @@ if (!metaGet.get() || metaGet.get().value !== LEXICON_VERSION) {
     ).run(LEXICON_VERSION);
   })();
   console.log(
-    "Đã nạp từ điển lóng và luật ngữ cảnh (bình luận mạng xã hội) vào CSDL.",
+    "Đã nạp từ điển cảm xúc và luật ngữ cảnh (phản hồi sinh viên) vào CSDL.",
   );
 }
 
@@ -534,9 +533,11 @@ app.post("/api/lexicon", needAdmin, (req, res) => {
     word.split(" ").length > 5 ||
     !(score >= -4 && score <= 4)
   )
-    return res.status(400).json({
-      error: "Từ (tối đa 5 tiếng) hoặc điểm (-4 đến 4) không hợp lệ.",
-    });
+    return res
+      .status(400)
+      .json({
+        error: "Từ (tối đa 5 tiếng) hoặc điểm (-4 đến 4) không hợp lệ.",
+      });
   upsertLexWord(word, score, req.user.id, "admin");
   res.json({
     id: db.prepare("SELECT id FROM lexicon WHERE word = ?").get(word).id,
@@ -583,10 +584,12 @@ app.post("/api/context", needAdmin, (req, res) => {
     ctx.some((x) => x.length > 30) ||
     !(score >= -4 && score <= 4)
   )
-    return res.status(400).json({
-      error:
-        "Cần 1 từ (không có dấu cách), 1-20 ngữ cảnh ngăn cách bằng dấu phẩy, điểm -4 đến 4.",
-    });
+    return res
+      .status(400)
+      .json({
+        error:
+          "Cần 1 từ (không có dấu cách), 1-20 ngữ cảnh ngăn cách bằng dấu phẩy, điểm -4 đến 4.",
+      });
   const oldRule = db
     .prepare("SELECT score FROM context_rules WHERE word = ? AND contexts = ?")
     .get(word, ctx.join(","));
@@ -653,6 +656,26 @@ app.post("/api/analyses", needLogin, (req, res) => {
               AND id NOT IN (SELECT analysis_id FROM feedback)`,
   ).run(req.user.id, req.user.id); // giữ lại câu đã có phản hồi
   res.json({ id, label: r.label, score: r.score });
+});
+
+// Người dùng báo nhãn đúng cho câu đã phân tích; phản hồi của quản trị được duyệt luôn
+app.post("/api/feedback", needLogin, (req, res) => {
+  const id = +req.body.analysis_id,
+    label = req.body.correct_label;
+  if (!["Tích cực", "Trung tính", "Tiêu cực"].includes(label))
+    return res.status(400).json({ error: "Nhãn không hợp lệ." });
+  if (
+    !db
+      .prepare("SELECT 1 FROM analyses WHERE id = ? AND user_id = ?")
+      .get(id, req.user.id)
+  )
+    return res.status(404).json({ error: "Không tìm thấy câu đã phân tích." });
+  const approved = isAdmin(req.user);
+  db.prepare("DELETE FROM feedback WHERE analysis_id = ?").run(id);
+  db.prepare(
+    "INSERT INTO feedback(analysis_id,user_id,correct_label,status) VALUES(?,?,?,?)",
+  ).run(id, req.user.id, label, approved ? "approved" : "pending");
+  res.json({ ok: true, approved });
 });
 
 /* ---------- 6b. Lịch sử, duyệt phản hồi, từ đóng góp, đổi mật khẩu ---------- */

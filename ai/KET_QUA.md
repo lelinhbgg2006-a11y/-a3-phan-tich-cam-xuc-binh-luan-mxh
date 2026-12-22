@@ -16,7 +16,7 @@ Train 11426 câu, test 3166 câu (chia sẵn của tác giả).
 | TF-IDF + Linear SVM | 0.893 | 0.734 | 0.6 | 0.030 |
 | PhoBERT (đặc trưng) + LR | 0.894 | 0.771 | 2.8 | 0.002 |
 | Tiền xử lý + pyvi + TF-IDF + SVM | 0.893 | 0.729 | 2.1 | 0.167 |
-| Từ điển + luật (đối chứng) | 0.565 | 0.459 | 0.0 | 0.215 |
+| Từ điển + luật (đối chứng) | 0.633 | 0.514 | 0.0 | 0.215 |
 
 Thời gian của PhoBERT chỉ tính bộ phân loại, CHƯA gồm thời gian PhoBERT mã hóa câu (chạy ai/phobert_colab.py để đo).
 
@@ -51,9 +51,9 @@ Thời gian của PhoBERT chỉ tính bộ phân loại, CHƯA gồm thời gian
 ## Từ điển + luật (đối chứng)
 | Thật \ Đoán | Tiêu cực | Trung tính | Tích cực | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|
-| Tiêu cực | 392 | 634 | 383 | 0.860 | 0.278 | 0.420 |
-| Trung tính | 20 | 99 | 48 | 0.101 | 0.593 | 0.173 |
-| Tích cực | 44 | 247 | 1299 | 0.751 | 0.817 | 0.783 |
+| Tiêu cực | 519 | 494 | 396 | 0.909 | 0.368 | 0.524 |
+| Trung tính | 18 | 95 | 54 | 0.126 | 0.569 | 0.206 |
+| Tích cực | 34 | 165 | 1391 | 0.756 | 0.875 | 0.811 |
 
 ## Phân tích lỗi (TF-IDF + LR)
 | Nhóm (theo mẫu từ khóa) | Số câu test | Sai | Tỉ lệ sai |

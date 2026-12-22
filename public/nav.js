@@ -1,6 +1,6 @@
 /* nav.js · Chuyển trang trong thanh menu bên trái (theo #hash) */
 'use strict';
-const VIEWS = { dashboard: 'Dashboard', analyze: 'Phân tích bình luận', batch: 'Phân tích hàng loạt', dict: 'Từ điển & từ lóng', rules: 'Luật ngữ cảnh', history: 'Lịch sử', review: 'Duyệt đóng góp', account: 'Tài khoản' };
+const VIEWS = { dashboard: 'Dashboard', analyze: 'Phân tích bình luận', batch: 'Phân tích hàng loạt', dict: 'Từ điển cảm xúc', rules: 'Luật ngữ cảnh', history: 'Lịch sử', review: 'Duyệt đóng góp', account: 'Tài khoản' };
 function showView() {
   const h = location.hash.slice(1);
   const v = VIEWS[h] ? h : 'dashboard';

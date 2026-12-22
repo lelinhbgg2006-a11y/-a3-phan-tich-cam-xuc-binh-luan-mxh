@@ -1,5 +1,5 @@
 /* =========================================================
-   PHÂN TÍCH CẢM XÚC BÌNH LUẬN MẠNG XÃ HỘI TIẾNG VIỆT
+   PHÂN TÍCH CẢM XÚC PHẢN HỒI SINH VIÊN TIẾNG VIỆT
    script.js  (phần chấm điểm chạy trên trình duyệt, dựa trên từ điển + luật)
    ========================================================= */
 'use strict';
@@ -28,9 +28,9 @@ const clsOf   = l => (l === 'Tích cực' ? 'pos' : l === 'Tiêu cực' ? 'neg' 
 
 /* ---------- 1.2 Tách từ ----------
    - đưa về chữ thường, chuẩn hoá Unicode (NFC) để dấu không bị tách rời
-   - bỏ link, @tag, dấu # của hashtag (đặc trưng bình luận Facebook / YouTube / TikTok)
+   - bỏ link, @tag, dấu # của hashtag
    - bỏ ký tự biến thể emoji, bộ chỉnh màu da
-   - rút gọn chữ kéo dài kiểu mạng xã hội: "đẹpppp" -> "đẹp", "quáaaa" -> "quá"
+   - rút gọn chữ kéo dài : "đẹpppp" -> "đẹp", "quáaaa" -> "quá"
    - mỗi emoji / dấu câu là một token riêng                                   */
 const cleanSocial = text =>
   text
@@ -94,15 +94,15 @@ const addWords = (type, list) =>
 addWords('s',
   'tốt=2|tuyệt vời=3|tuyệt=3|đỉnh=3|đỉnh cao=3|xịn=2|đẹp=2|ngon=1.5|thích=2|yêu=3|hay=2|hài lòng=2|ưng=2|' +
   'xuất sắc=3|mê=2|ok=1|ổn=1|cảm ơn=1|mượt=2|thân thiện=2|dễ thương=2|' +
-  'hạnh phúc=3|vui=2|hoàn hảo=3|ủng hộ=2|' +
+  'hạnh phúc=3|vui=2|hoàn hảo=3|' +
   'cute=2|good=2|tot=2|chuẩn=2|xinh=2|đáng yêu=2|phê=2|pro=1.5|chill=1.5|' +
   'hài hước=2|vui nhộn=2|duyên dáng=2|cảm động=2.5|xúc động=2|ý nghĩa=2|truyền cảm hứng=2.5|' +
   'đồng tình=2|đồng ý=1.5|chí lý=2.5|đúng rồi=2|quá đúng=2.5|nói chuẩn=2.5|ngưỡng mộ=2.5|nể=2|' +
   'tự hào=2.5|cảm phục=2.5|biết ơn=2|trân trọng=2|tử tế=2|chân thật=2|chân thành=2|dễ gần=2|' +
-  'đáng xem=2|xứng đáng=2|đáng chờ=2|đáng đợi=2|đáng nghe=2|đáng theo dõi=2|nghe mãi không chán=3|xem mãi không chán=3|cuốn=2|hấp dẫn=2|' +
+  'xứng đáng=2|đáng chờ=2|đáng đợi=2|xem mãi không chán=3|cuốn=2|hấp dẫn=2|' +
   'cố lên=1.5|chúc mừng=2|tự tin=1.5|bình yên=2|chữa lành=2.5|nhẹ nhàng=1.5|thư giãn=1.5|' +
-  'sáng tạo=2|chất=2|đỉnh của đỉnh=3|tuyệt phẩm=3|siêu phẩm=3|kiệt tác=3|hâm mộ=2|respect=2.5|cảm ơn bạn=1.5|' +
-  'thả tim=2|thương=1.5');
+  'sáng tạo=2|chất=2|đỉnh của đỉnh=3|respect=2.5|cảm ơn bạn=1.5|' +
+  'thương=1.5');
 
 // Emoji
 addWords('s',
@@ -115,22 +115,22 @@ addWords('s',
 addWords('s',
   'tệ=-3|dở=-2|rác=-3|chán=-2|kém=-2|tồi=-3|thất vọng=-3|lừa đảo=-4|lừa=-3|ghét=-3|xấu=-2|' +
   'bực=-2|tức=-2|khó chịu=-2|tệ hại=-3|thái độ=-1|' +
-  'hối hận=-3|buồn=-2|vô dụng=-3|cùi=-2|nhảm=-2|nhảm nhí=-3|ngu=-3|ngu ngốc=-3|đểu=-3|scam=-4|fake=-3|hàng giả=-3|đồ giả=-3|' +
-  'mất dạy=-4|thối=-2|phiền=-1.5|cạn lời=-3|vô duyên=-2|bức xúc=-2|toang=-2|flop=-2|' +
+  'hối hận=-3|buồn=-2|vô dụng=-3|cùi=-2|nhảm=-2|nhảm nhí=-3|ngu=-3|ngu ngốc=-3|đểu=-3|scam=-4|fake=-3|' +
+  'mất dạy=-4|thối=-2|phiền=-1.5|cạn lời=-3|vô duyên=-2|bức xúc=-2|toang=-2|' +
   'vô văn hóa=-3.5|thiếu văn hóa=-3|vô học=-3.5|mất lịch sự=-2.5|láo=-3|bố láo=-3.5|hỗn=-3|xấc xược=-3|' +
-  'giả tạo=-3|giả trân=-2.5|thảo mai=-2.5|diễn sâu=-2|diễn lố=-2.5|trà xanh=-1.5|' +
+  'giả tạo=-3|giả trân=-2.5|thảo mai=-2.5|' +
   'phản cảm=-3|dung tục=-3|lố lăng=-3|kệch cỡm=-2.5|kém duyên=-2|đáng xấu hổ=-3|xấu hổ=-2|nhục=-3|' +
-  'đạo nhái=-3|đạo văn=-3|ăn cắp=-3|ăn cắp ý tưởng=-3.5|tin giả=-3.5|fake news=-3.5|' +
-  'bôi nhọ=-3.5|nói xấu=-3|ném đá=-2.5|dìm hàng=-2.5|miệt thị=-3.5|body shaming=-3.5|chửi=-2.5|' +
-  'tẩy chay=-3|anti=-2|phốt=-2|bóc phốt=-2|bênh vực sai=-2|thất bại=-2|sai sự thật=-3|' +
+  'đạo văn=-3|ăn cắp=-3|ăn cắp ý tưởng=-3.5|tin giả=-3.5|' +
+  'nói xấu=-3|miệt thị=-3.5|chửi=-2.5|' +
+  'thất bại=-2|sai sự thật=-3|' +
   'thiếu tôn trọng=-3|vô cảm=-2.5|ích kỷ=-2.5|hèn=-2.5|đê tiện=-3.5|khinh=-2.5|kinh tởm=-3.5|ghê tởm=-3.5|' +
   'đau lòng=-2|đáng tiếc=-1.5|thương tâm=-2|sốc=-1.5|tức giận=-2.5|phẫn nộ=-3|lên án=-2.5|' +
-  'phí thời gian=-2.5|mất thời gian=-2|tốn thời gian=-1.5|nhạt=-1.5|lê thê=-2|dài dòng=-1.5|câu giờ=-2|nhàm chán=-2.5|khó xem=-2|không đáng xem=-3');
+  'phí thời gian=-2.5|mất thời gian=-2|tốn thời gian=-1.5|nhạt=-1.5|lê thê=-2|dài dòng=-1.5|nhàm chán=-2.5|');
 
-// Bổ sung (v18): cách nói hay gặp trong bình luận video, nhạc, người nổi tiếng, drama
+// Bổ sung (v18): cách nói hay gặp trong phản hồi
 addWords('s',
   'nhiệt tình=2|tận tình=2|yên tâm=2|đúng ý=2|đúng quá=2|nghiện=2|mê mẩn=2.5|thư giãn=2|' +
-  'hát phô=-2.5|hát dở=-3|trash=-3|đau tai=-2.5|cẩu thả=-2.5|cau có=-2|' +
+  'cẩu thả=-2.5|cau có=-2|' +
   'kém chất lượng=-2.5|chất lượng kém=-2.5|bơ luôn=-2.5|làm lơ=-2.5|lơ đi=-2|không trả lời=-2|không ai trả lời=-2.5|' +
   'hỏng=-2.5|dở tệ=-3');
 
@@ -576,7 +576,7 @@ const SAMPLES = [
 ];
 const MAX_BATCH = 2000;
 const BAR_COLOR = { 'Tích cực': 'var(--pos)', 'Trung tính': 'var(--neu)', 'Tiêu cực': 'var(--neg)', [UNKNOWN]: 'var(--mute)' };
-const tagOfR = r => (r.unknown ? 'u' : tagOf(r.score));   // class thẻ cho một kết quả phân tích
+const tagOfR = r => (r.unknown ? 'u' : r.label === 'Tích cực' ? 'p' : r.label === 'Tiêu cực' ? 'n' : 'z');   // màu thẻ theo đúng nhãn
 const confText = r => (r.unknown ? '' : `độ tin cậy ${r.level.toLowerCase()} (${Math.round(r.confidence * 100)}%)`);
 
 const scrollToTop = () =>
@@ -727,7 +727,7 @@ function runBatch() {
   }).join('');
 
   $('btb').innerHTML = BR.map((x, i) =>
-    `<div class="cm" data-i="${i}" tabindex="0" role="button"><span>${esc(x.s)}</span><span class="tag ${tagOfR(x.r)}">${x.r.label}</span></div>`
+    `<div class="cm" data-i="${i}" tabindex="0" role="button"><span>${esc(x.s)}</span><span class="tag ${tagOfR(x.r)}">${x.r.label}</span><select class="fbk" data-i="${i}" aria-label="Báo nhãn đúng"><option value="">Sai? Chọn nhãn đúng</option>${['Tích cực', 'Trung tính', 'Tiêu cực'].filter(l => l !== x.r.label).map(l => `<option>${l}</option>`).join('')}</select></div>`
   ).join('');
 
   $('bcsv').value =
@@ -740,6 +740,7 @@ function runBatch() {
 // Bấm (hoặc Enter/Space) vào một bình luận trong danh sách để xem chi tiết
 function bindPick(container, getText) {
   const pick = e => {
+    if (e.target.closest('select')) return;   // ô chọn nhãn đúng không mở chi tiết
     const c = e.target.closest('.cm');
     if (!c) return;
     $('in').value = getText(+c.dataset.i);

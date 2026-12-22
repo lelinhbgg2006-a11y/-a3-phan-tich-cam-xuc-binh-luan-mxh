@@ -22,3 +22,10 @@ test('câu hỏi không có từ cảm xúc giữ nhãn Trung tính', () => {
   const t = 'Cho em hỏi lịch thi cuối kỳ khi nào có ạ?';
   assert.strictEqual(ml.classify(en.analyze(t), t).label, 'Trung tính');
 });
+
+test('chuẩn hóa kiểu đặt dấu và phủ định từ chê', () => {
+  const m = require('../ml');
+  assert.equal(m.normalize('hoà thuỷ quý'), 'hòa thủy quý');
+  assert.notEqual(m.predict('môn này không khó').label, 'Tiêu cực');
+  assert.equal(m.predict('thầy dạy không hay').label, 'Tiêu cực');
+});

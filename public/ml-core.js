@@ -2,16 +2,23 @@
    Bước chuẩn hóa phải giống hàm chuan_hoa() trong ai/danh_gia.py. Do AI (Claude) viết. */
 'use strict';
 (function (root) {
+  const TONE = {};  // "hoà" -> "hòa", "thuỷ" -> "thủy"
+  [['o', 'a', 'òóỏõọ', 'àáảãạ'], ['o', 'e', 'òóỏõọ', 'èéẻẽẹ'], ['u', 'y', 'ùúủũụ', 'ỳýỷỹỵ']].forEach(([a, b, first, second]) =>
+    [...second].forEach((c, i) => { TONE[a + c] = first[i] + b; }));
+  // Phủ định một từ chê thì đảo nghĩa: "không khó" -> "dễ"
+  const NEG = { 'khó hiểu': 'dễ hiểu', 'khó': 'dễ', 'tệ': 'ổn', 'chán': 'thú vị', 'nhàm chán': 'thú vị' };
+  const NEG_RE = /(?<![\p{L}])(?:không|chẳng|chả) (?:hề )?(khó hiểu|nhàm chán|khó|tệ|chán)(?![\p{L}])(?! (?:gì|nào))/gu;
   function create(M, TEEN) {
     const EMOJI = Object.keys(TEEN).filter(k => !/[\p{L}\p{N}]/u.test(k));
     function normalize(text) {
       let t = String(text).normalize('NFC').toLowerCase();
+      t = t.replace(/(o[àáảãạèéẻẽẹ]|(?<!q)u[ỳýỷỹỵ])(?![\p{L}])/gu, m => TONE[m] || m);
       for (const e of EMOJI) t = t.split(e).join(' ' + TEEN[e] + ' ');
       return t.replace(/(\p{L})\1{2,}/gu, '$1')                      // "quááá" -> "quá"
         .replace(/[\p{L}\p{N}_]+/gu, w => (Object.hasOwn(TEEN, w) ? TEEN[w] : w));
     }
     function vectorize(text) {
-      const t = normalize(text).match(/[\p{L}\p{N}_]+/gu) || [];
+      const t = normalize(text).replace(NEG_RE, (m, w) => NEG[w]).match(/[\p{L}\p{N}_]+/gu) || [];
       const grams = t.concat(t.slice(1).map((w, i) => t[i] + ' ' + w)), tf = new Map();
       for (const g of grams) if (Object.hasOwn(M.vocab, g)) tf.set(M.vocab[g], (tf.get(M.vocab[g]) || 0) + 1);
       const x = [...tf].map(([i, n]) => [i, (1 + Math.log(n)) * M.idf[i]]);

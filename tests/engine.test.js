@@ -170,12 +170,8 @@ test('từ ghép trung tính không bị tính cảm xúc/phủ định của â
 test('segment() tách từ ghép và nối bằng gạch dưới', () => {
   assert.deepStrictEqual([...E.segment('Quán này chất lượng tuyệt vời!')], ['quán', 'này', 'chất_lượng', 'tuyệt_vời']);
 });
-test('từ điển mạng xã hội/mua sắm bổ sung (v1.6.1)', () => {
-  for (const [t, l] of [
-    ['Hàng dỏm, nhận được là muốn khóc', 'Tiêu cực'], ['Phí tiền, đừng ai mua nha mọi người', 'Tiêu cực'],
-    ['Chán chẳng buồn xem hết', 'Tiêu cực'], ['Giao hàng chậm, đóng gói ẩu, thất vọng quá', 'Tiêu cực'],
-    ['Thấy mà sợ, nguy hiểm quá', 'Tiêu cực'], ['Hàng đẹp, giao nhanh, shop nhiệt tình', 'Tích cực'],
-    ['Đáng đồng tiền bát gạo, mua không hối hận', 'Tích cực'], ['Nghe xong thấy nhẹ cả người', 'Tích cực'],
-    ['Nhìn là muốn ăn liền', 'Tích cực'], ['Tốn hai tiếng nhưng đáng đồng tiền bát gạo', 'Tích cực'],
-  ]) assert.strictEqual(E.analyze(t).label, l, t);
+test('từ điển phản hồi sinh viên', () => {
+  const e = require('../engine')();
+  for (const t of ['giảng viên nhiệt tình', 'bài giảng dễ hiểu']) assert.strictEqual(e.analyze(t).label, 'Tích cực', t);
+  for (const t of ['bài giảng lan man', 'phòng máy xuống cấp']) assert.strictEqual(e.analyze(t).label, 'Tiêu cực', t);
 });
