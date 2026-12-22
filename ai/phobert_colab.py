@@ -1,6 +1,6 @@
 """Tinh chỉnh ViSoBERT trên UIT-VSFC, đo cả thời gian mã hóa. Chạy trên Google Colab (GPU) trong thư mục dự án:
   pip install transformers torch pyvi scikit-learn ; python ai/phobert_colab.py
-Do AI (Claude) viết; CHƯA được chạy thử (máy soạn không tải được ViSoBERT)."""
+Do AI (Claude) viết. Kết quả lần chạy trên GPU T4: ai/KET_QUA_PHOBERT.md."""
 import time, torch
 from torch.utils.data import DataLoader
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
