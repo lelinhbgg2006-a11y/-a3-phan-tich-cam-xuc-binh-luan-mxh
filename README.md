@@ -7,7 +7,7 @@ Cần Node.js 22.13 trở lên, không cần cài gói nào.
     npm start          # http://localhost:3000
     npm test
 
-Tài khoản quản trị: `admin`; mật khẩu in ra ở lần chạy đầu, hoặc đặt `ADMIN_PASSWORD` trong `.env` (mẫu: `.env.example`).
+Tài khoản quản trị: `admin` / `123456` (đổi bằng `ADMIN_PASSWORD` trong `.env`).
 Vai trò: Quản trị viên, Nhà phân tích, Người xem (mặc định khi đăng ký; quản trị cấp quyền ở trang Dữ liệu & Báo cáo).
 Chạy thử báo cáo: nhập tệp `data/mau_binh_luan.csv`.
 
