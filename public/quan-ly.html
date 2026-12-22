@@ -1,0 +1,24 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý dữ liệu & Báo cáo</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="theme.css">
+</head><body><div class="shell">
+<header class="hero np"><div><h1>Dữ liệu &amp; Báo cáo cảm xúc</h1><p>Nhập, lọc, gán nhãn và tổng hợp bình luận theo học phần, khoa, thời gian.</p></div><div class="f"><span class="pill" id="me"></span><a class="pill" href="index.html">← Trang phân tích</a></div></header>
+<div class="kpis" id="kpis"></div>
+<section class="card np" id="imp" hidden><h2>Nhập bình luận</h2>
+<p>Tệp CSV hoặc Excel (.xlsx, trang đầu tiên) có tiêu đề: <code>binh_luan, hoc_phan, khoa, ngay (YYYY-MM-DD), nhan</code> (cột nhãn có thể trống).</p>
+<div class="f"><label>Mô hình <select id="model"><option value="tfidf">TF-IDF + LR (UIT-VSFC)</option><option value="lexicon">Từ điển + luật (đối chứng)</option></select></label> <input type="file" id="file" accept=".csv,.txt,.xlsx"><span id="impmsg"></span></div>
+<h3>Nhập tay</h3><div class="f"><textarea id="m-text" rows="3" maxlength="2000" placeholder="Nội dung bình luận (bắt buộc)" style="width:100%"></textarea>
+<input id="m-product" placeholder="Học phần" maxlength="60"><input id="m-branch" placeholder="Khoa" maxlength="60"><input type="date" id="m-day">
+<select id="m-label"><option value="">Chưa gán nhãn</option><option>Tích cực</option><option>Trung tính</option><option>Tiêu cực</option></select><button id="m-add">Thêm bình luận</button></div></section>
+<section class="card np"><h2>Tìm kiếm &amp; bộ lọc</h2><div class="f">
+<input id="q" placeholder="Tìm từ khóa"><input id="product" placeholder="Học phần"><input id="branch" placeholder="Khoa">
+<input type="date" id="from"><input type="date" id="to"><select id="label"><option value="">Mọi nhãn</option><option>Tích cực</option><option>Trung tính</option><option>Tiêu cực</option></select>
+<select id="group"><option value="product">Báo cáo theo học phần</option><option value="branch">theo khoa</option><option value="month">theo tháng</option><option value="aspect">theo khía cạnh (cảm xúc từng vế)</option><option value="topic">theo chủ đề (mô hình)</option></select>
+<button id="go">Áp dụng</button><a id="xls" href="#"><button>Xuất Excel</button></a><button id="pdf">Xuất PDF</button></div></section>
+<section class="card"><h2>Báo cáo tổng hợp <span id="tot"></span></h2><div id="grp"></div></section>
+<section class="card"><h2>Cảm xúc theo thời gian</h2><div id="trend"></div></section>
+<section class="card"><h2>Đám mây từ theo từng loại cảm xúc</h2><div class="cl"><div><b style="color:var(--pos)">Tích cực</b><div class="cloud" id="c-pos"></div></div>
+<div><b style="color:var(--neu)">Trung tính</b><div class="cloud" id="c-neu"></div></div><div><b style="color:var(--neg)">Tiêu cực</b><div class="cloud" id="c-neg"></div></div></div></section>
+<section class="card"><h2>Danh sách bình luận <span class="sm">(300 dòng đầu)</span></h2><div style="overflow:auto;max-height:480px"><table id="tb"></table></div></section>
+<section class="card np" id="usr" hidden><h2>Quản lý người dùng &amp; phân quyền</h2><table id="ut"></table>
+<p>Quản trị viên: mọi quyền. Nhà phân tích: nhập, gán nhãn, xem báo cáo. Người xem: chỉ xem.</p></section>
+<script src="xlsx-read.js"></script><script src="quan-ly.js"></script></div></body></html>

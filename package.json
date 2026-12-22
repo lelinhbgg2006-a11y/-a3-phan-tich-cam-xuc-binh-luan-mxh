@@ -1,0 +1,24 @@
+{
+  "name": "phan-tich-cam-xuc",
+  "version": "1.6.0",
+  "description": "Phân tích cảm xúc phản hồi sinh viên tiếng Việt",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "eval": "node eval.js",
+    "eval:indep": "node eval.js test_independent.csv --test=1 --errors",
+    "eval:sarcasm": "node eval.js test_sarcasm.csv --test=1 --errors",
+    "eval:holdout": "node eval.js test_holdout.csv --test=1 --errors",
+    "eval:mxh": "node eval.js test_mxh.csv --test=1 --errors",
+    "eval:holdout3": "node eval.js test_holdout3.csv --test=1 --errors",
+    "test": "node --test tests/*.test.js",
+    "train": "node train_nb.js",
+    "danh-gia": "python ai/danh_gia.py",
+    "chuyen-du-lieu": "node chuyen_bo_du_lieu.js"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
