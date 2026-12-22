@@ -24,11 +24,12 @@ ViSoBERT tinh chỉnh (kết quả ở `ai/KET_QUA_PHOBERT.md`): mở `ai/phober
 - `public/`: giao diện; `ml-core.js` tiền xử lý và suy luận; `script.js` bộ luật và khía cạnh
 - `ai/`: huấn luyện, đánh giá, phân tích lỗi
 - `tests/`: kiểm thử; `data/`: dữ liệu mẫu giả lập; `du_lieu/`: UIT-VSFC
+- - `docs/`: báo cáo, sơ đồ ERD, user flow
 
 ## Nguồn và phần do AI sinh
 - Dữ liệu: UIT-VSFC (UIT NLP Group), xem `du_lieu/uit_vsfc/README.txt` để trích dẫn.
 - Mô hình/thư viện: scikit-learn, pyvi, PhoBERT (vinai/phobert-base-v2, dùng làm đặc trưng), ViSoBERT (uitnlp/visobert, tinh chỉnh).
-- Mã do AI (Claude) viết hoặc sửa: tiền xử lý, suy luận, huấn luyện/đánh giá, phần chuyển sang miền giáo dục, kiểm thử mô hình, README, dữ liệu mẫu. Nhóm bổ sung phần còn lại trước khi nộp.
+- Mã do AI (Claude) viết hoặc sửa: tiền xử lý, suy luận, huấn luyện/đánh giá, phần chuyển sang miền giáo dục, kiểm thử mô hình, README, dữ liệu mẫu. Nhóm thực hiện: chọn đề, gán nhãn, chạy huấn luyện trên Colab, chạy thử.
 
 ## Giới hạn đã biết
 - Lớp Trung tính ít dữ liệu nên nhận kém (xem `ai/KET_QUA.md`).
