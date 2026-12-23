@@ -69,8 +69,9 @@ $('file').onchange = async e => {
     if (t.length > 5000) throw new Error('Tối đa 5.000 dòng mỗi lần nhập.');
     await send(t.map(r => ({ text: r[ix('binh_luan')], product: r[ix('hoc_phan') >= 0 ? ix('hoc_phan') : ix('san_pham')], branch: r[ix('khoa') >= 0 ? ix('khoa') : ix('chi_nhanh')], day: toDay(r[ix('ngay')]), label: r[ix('nhan')] })));
   } catch (x) { $('impmsg').textContent = x.message; }
-  e.target.value = '';
 };
+// Xoá lựa chọn cũ khi bấm (không xoá sau khi nhập) để tên tệp vẫn hiện và vẫn chọn lại được cùng một tệp
+$('file').onclick = e => { e.target.value = ''; };
 $('m-add').onclick = async () => {
   if (!$('m-text').value.trim()) return void ($('impmsg').textContent = 'Hãy nhập nội dung bình luận.');
   if (await send([{ text: $('m-text').value, product: $('m-product').value, branch: $('m-branch').value, day: $('m-day').value, label: $('m-label').value }])) $('m-text').value = '';
