@@ -14,7 +14,7 @@ vm.runInContext(['donutSvg', 'topKeywords', 'keywordsHtml'].map(grab).join('\n')
 const E = loadEngine();
 
 test('từ khóa nổi bật đếm theo bình luận và tách khen/chê', () => {
-  const rows = ['Phim hay quá, hay thật', 'Nội dung hay', 'Dở tệ, phí thời gian', 'Không hay chút nào'].map(s => ({ s, r: E.analyze(s) }));
+  const rows = ['Thầy giảng hay quá, hay thật', 'Nội dung môn học hay', 'Slide dở tệ, phí thời gian', 'Tiết học không hay chút nào'].map(s => ({ s, r: E.analyze(s) }));
   const k = vm.runInContext('topKeywords', ctx)(rows);
   const pos = Object.fromEntries(k.pos), neg = Object.fromEntries(k.neg);
   assert.strictEqual(pos['hay'], 2);                        // "hay quá, hay thật" chỉ tính 1 lần cho 1 bình luận
